@@ -47,4 +47,68 @@ async function sendRegistrationEmail(userEmail ,name){
 
 }
 
-module.exports = {sendRegistrationEmail};
+
+async function sendTransactionEmail(userEmail, name, amount, toAccount) {
+    const subject = "Transaction Successful";
+
+    const text = `
+        Hello ${name},
+
+        Your transaction has been successfully processed.
+
+        Amount: ₹${amount}
+        To Account: ${toAccount}
+        Status: Successful
+
+        Thank you for banking with us.
+    `;
+
+    const html = `
+        <h2>Transaction Successful</h2>
+        <p>Hello <strong>${name}</strong>,</p>
+        <p>Your transaction has been successfully processed.</p>
+
+        <p><strong>Amount:</strong> ₹${amount}</p>
+        <p><strong>To Account:</strong> ${toAccount}</p>
+        <p><strong>Status:</strong> Successful</p>
+
+        <p>Thank you for banking with us.</p>
+    `;
+
+    await sendEmail(userEmail, subject, text, html);
+}
+
+async function sendTransactionFailureEmail(userEmail, name, amount, toAccount) {
+    const subject = "Transaction Failed";
+
+    const text = `
+        Hello ${name},
+
+        Unfortunately, your transaction could not be processed.
+
+        Amount: ₹${amount}
+        To Account: ${toAccount}
+        Status: Failed
+
+        Please check your account details and available balance before trying again.
+
+        If you believe this is an error, please contact support.
+    `;
+
+    const html = `
+        <h2>Transaction Failed</h2>
+        <p>Hello <strong>${name}</strong>,</p>
+        <p>Unfortunately, your transaction could not be processed.</p>
+
+        <p><strong>Amount:</strong> ₹${amount}</p>
+        <p><strong>To Account:</strong> ${toAccount}</p>
+        <p><strong>Status:</strong> Failed</p>
+
+        <p>Please check your account details and available balance before trying again.</p>
+        <p>If you believe this is an error, please contact support.</p>
+    `;
+
+    await sendEmail(userEmail, subject, text, html);
+}
+
+module.exports = {sendRegistrationEmail,sendTransactionEmail, sendTransactionFailureEmail};
