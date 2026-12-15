@@ -52,4 +52,4 @@ ledgerSchema.pre('findOneAndDelete', preventLedgerModification)
 
 const ledgerModel = mongoose.model('ledger' , ledgerSchema)
 
-model.exports = {ledgerModel}
+module.exports = {ledgerModel}

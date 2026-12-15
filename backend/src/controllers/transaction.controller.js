@@ -87,7 +87,41 @@ async function createTransaction(req,res){
      */
     const session = await mongoose.startSession()
     session.startTransaction()
+    const transaction = await transactionModel.create({
+        fromAccount,
+        toAccount,
+        status: "PENDING",
+        amount,
+        idempotencyKey
+    }, {session})
 
+    const debitLedgerEntry = await ledgerModel.create({
+        account: fromAccount,
+        amount: amount,
+        transaction: transaction._id,
+        Type: "DEBIT"
+    }, {session})
     
+    const creditLedgerEntry = await ledgerModel.create({
+        account: toAccount,
+        amount: amount,
+        transaction: transaction._id,
+        Type: "CREDIT"
+    }, {session})
+    transaction.status = "COMPLETED"
+    await transaction.save({session})
+    await session.commitTransaction()
+    session.endSession()
+
+    /**
+     * 10. Send transaction email
+     */
+    await emailService.sendTransactionEmail(req.user.email , req.user.name, amount ,toAccount)
+    return res.status(201).json({
+        message: "Transaction completed successfully",
+        transaction: transaction
+    })
 
 }
+
+module.exports = {createTransaction}
