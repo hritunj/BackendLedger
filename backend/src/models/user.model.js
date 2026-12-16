@@ -18,6 +18,12 @@ const userSchema = new mongoose.Schema({
         required: [true, "Password is required for creating a user"],
         minlength: [6, "Password should contain atleast 6 characters"],
         select: false
+    },
+    systemUser:{
+        type: Boolean,
+        default: false,
+        immutable: true, 
+        select: false
     }
 }, {
     timestamps: true
@@ -37,4 +43,4 @@ userSchema.methods.comparePassword = async function (pass) {
 }
 
 const userModel = mongoose.model("user" , userSchema)
-module.exports = userModel
+module.exports = userModel 
