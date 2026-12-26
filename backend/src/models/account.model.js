@@ -3,14 +3,14 @@ const ledgerModel = require('./ledger.model')
 const accountSchema = mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "user", 
+        ref: "user",
         required: [true, "Account must be associated with a user"],
-        index: true 
+        index: true
     },
     status: {
-        type: String, 
+        type: String,
         enum: {
-            values: ["ACTIVE", "FROZEN", "FROZEN"],
+            values: ["ACTIVE", "FROZEN", "CLOSED"],
             message: "Status can either be ACTIVE, FROZEN or CLOSED"
         },
         default: "ACTIVE"
@@ -23,28 +23,28 @@ const accountSchema = mongoose.Schema({
 
 },
     { timestamps: true })
-accountSchema.index({user:1 , status:1})
+accountSchema.index({ user: 1, status: 1 })
 
-accountSchema.methods.getBalance = async function(){
-    const balanceData = await ledgerModel.aggregate([ 
-        {$match : {account: this._id}},
+accountSchema.methods.getBalance = async function () {
+    const balanceData = await ledgerModel.aggregate([
+        { $match: { account: this._id } },
         {
             $group: {
-                _id:null,
-                totalDebit:{
-                    $sum :{
-                        $cond:[
-                            {$eq: ["$type" , "DEBIT"]},
-                            "$amount", 
+                _id: null,
+                totalDebit: {
+                    $sum: {
+                        $cond: [
+                            { $eq: ["$Type", "DEBIT"] },
+                            "$amount",
                             0
                         ]
                     }
                 },
-                totalCredit:{
-                    $sum :{
-                        $cond:[
-                            {$eq: ["$type" , "CREDIT"]},
-                            "$amount", 
+                totalCredit: {
+                    $sum: {
+                        $cond: [
+                            { $eq: ["$Type", "CREDIT"] },
+                            "$amount",
                             0
                         ]
                     }
@@ -52,17 +52,17 @@ accountSchema.methods.getBalance = async function(){
             }
         },
         {
-            $project:{
-                _id:0,
-                balance: {$subtract: ["totalCredit" , "totalDebit"]}
+            $project: {
+                _id: 0,
+                balance: { $subtract: ["$totalCredit", "$totalDebit"] }
             }
         }
     ])
-    if(balanceData.length === 0){
+    if (balanceData.length === 0) {
         return 0
-    } 
-    return balanceData[0].balance 
+    }
+    return balanceData[0].balance
 }
 
-const accountModel = mongoose.model("account" , accountSchema)
+const accountModel = mongoose.model("account", accountSchema)
 module.exports = accountModel
